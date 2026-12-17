@@ -10,7 +10,9 @@ import { CENTER, Game, LIVES, OVER_MS, ROUNDS, SCREEN, SLOTS, type Foe } from ".
 const PARKED = -200;
 const FOE_HALF = 10;
 const FLASH_MS = 160;
-const HURT_MS = 220;
+const HURT_MS = 450;
+/** How much of the display turns red on the side that damage came from. */
+const HURT_WIDTH = 26;
 /** The marks for foes outside the view are looked at only every so many frames. */
 const EDGE_EVERY = 4;
 
@@ -60,6 +62,28 @@ function row(id: string, x: number, count: number, of: number, shape: readonly s
 }
 const HAT = [".aa.", "aaaa"];
 const CARTRIDGE = ["a", "a"];
+
+/** Arrow colors by level, from far away to about to arrive. */
+const ARROW = ["#FFE060", "#FFE060", "#FF9020", "#FF2020", "#FFFFFF"];
+
+/** An arrow that points out of the display, with a dark rim to stand out from sand and sky; it grows with the level. */
+function arrow(id: "left" | "right", level: number): string {
+  const w = Math.min(5, level + 2);
+  let rows = "";
+  for (let y = 1 - w; y < w; y++) {
+    const from = Math.abs(y);
+    let r = "";
+    for (let i = 0; i < w; i++) {
+      const c = i < from ? "." : i === from || i === w - 1 ? "b" : "a";
+      r = id === "left" ? r + c : c + r;
+    }
+    rows += `\\n${r}`;
+  }
+  return (
+    `{"id":"${id}","type":"xpmbitmap","x":${level === 0 ? PARKED : id === "left" ? 0 : SCREEN - w},"y":${9 - w},"z_index":945,` +
+    `"data":"! XPM2\\n${w} ${2 * w - 1} 3 1\\n. c none\\na c ${ARROW[level]}\\nb c #200810${rows}"}`
+  );
+}
 
 /** What the message box says; a change of page is what makes it draw anew. */
 type Page = "none" | "paused" | "title" | "titleBest" | "intro" | "over" | "score" | "record" | "recordDim" | "again";
@@ -166,7 +190,9 @@ export class Scene {
     const hurt = now - game.hurtAt < HURT_MS;
     if (fresh || hurt !== this.hurtOn) {
       this.hurtOn = hurt;
-      this.add(box("hurt", hurt ? 0 : PARKED, 0, SCREEN, 16, "#FF000090", 920));
+      const side = game.hurtSide;
+      const x = side > 0 ? SCREEN - HURT_WIDTH : 0;
+      this.add(box("hurt", hurt ? x : PARKED, 0, side === 0 ? SCREEN : HURT_WIDTH, 16, side === 0 ? "#FF000070" : "#FF0000D0", 946));
     }
     if (state !== "title") {
       if (game.lives !== this.lives) {
@@ -179,8 +205,8 @@ export class Scene {
       }
     }
     if (fresh || ++this.frame % EDGE_EVERY === 0) {
-      this.left = this.edge("left", 0, hidden ? 0 : game.danger(-1, now), fresh ? -1 : this.left);
-      this.right = this.edge("right", SCREEN - 1, hidden ? 0 : game.danger(1, now), fresh ? -1 : this.right);
+      this.left = this.edge("left", hidden ? 0 : game.danger(-1, now), fresh ? -1 : this.left);
+      this.right = this.edge("right", hidden ? 0 : game.danger(1, now), fresh ? -1 : this.right);
     }
 
     const page = pageOf(game, now);
@@ -222,13 +248,10 @@ export class Scene {
     this.add(before(id, "foes", f.section, true) + x + this.ends[i]);
   }
 
-  /** Draws a mark at the display's edge if its level changed; returns the level. */
-  private edge(id: string, x: number, danger: number, last: number): number {
-    const level = danger === 0 ? 0 : danger > 0.6 ? 3 : danger > 0.3 ? 2 : 1;
-    if (level === last) return level;
-    const color = level === 3 ? "#FF2020FF" : level === 2 ? "#FF9020FF" : "#FFE060FF";
-    // The bar refuses a height of 0, even off the display.
-    this.add(box(id, level === 0 ? PARKED : x, 8 - level, 1, Math.max(1, level * 2), color, 945));
+  /** Draws an arrow at the display's edge if its level changed; returns the level. Levels 3 and 4 take turns: it blinks. */
+  private edge(id: "left" | "right", danger: number, last: number): number {
+    const level = danger === 0 ? 0 : danger > 0.55 ? (last === 3 ? 4 : 3) : danger > 0.25 ? 2 : 1;
+    if (level !== last) this.add(arrow(id, level));
     return level;
   }
 }

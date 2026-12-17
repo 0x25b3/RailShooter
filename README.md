@@ -1,13 +1,13 @@
 # Rail Shooter
 
-![Bandits, riders and a vulture at sunset](screenshots/front-1@8x.png)
+![A bandit and a vulture, and an arrow that warns of another foe](screenshots/front-1@8x.png)
 
 A Wild West shooting gallery on rails for the [BUSY Bar](https://busy.app): turn the wheel to aim, press to shoot. [CATALOG.md](CATALOG.md) explains the game.
 
 | | |
 | --- | --- |
-| ![A rider in the crosshair](screenshots/front-2@8x.png) | ![An explosion](screenshots/front-3@8x.png) |
-| ![Bandits from both sides](screenshots/front-4@8x.png) | ![Two riders](screenshots/front-5@8x.png) |
+| ![A shot at a rider](screenshots/front-2@8x.png) | ![An explosion, and dynamite in the air](screenshots/front-3@8x.png) |
+| ![Arrows on both sides](screenshots/front-4@8x.png) | ![A bandit in the crosshair](screenshots/front-5@8x.png) |
 
 ## Development
 

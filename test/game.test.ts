@@ -79,6 +79,21 @@ test("a foe that arrives costs a life; the third ends the game", () => {
   assert.equal(game.score, 0);
 });
 
+test("a second foe right after a hit costs no life, and the side of a hit is known", () => {
+  const { game } = setup();
+  game.start(0);
+  const now = run(game, 0, () => coming(game) !== undefined);
+  const [a, b] = [game.foes[0]!, game.foes[1]!];
+  Object.assign(a, { state: "coming", kind: "bandit", x: game.view - 5, since: now - 4000, arrives: now });
+  Object.assign(b, { state: "coming", kind: "bandit", x: 100, since: now - 3500, arrives: now + 500 });
+  game.step(now);
+  assert.equal(game.lives, LIVES - 1);
+  assert.equal(game.hurtSide, -1);
+  game.step(now + 520);
+  assert.equal(game.lives, LIVES - 1);
+  assert.equal(b.state, "boom");
+});
+
 test("a new best is cheered once, after the game over", () => {
   const { game, sounds } = setup();
   game.start(0);

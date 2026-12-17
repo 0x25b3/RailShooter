@@ -13,7 +13,7 @@ A Wild West shooting gallery on rails. You ride at the front of a train through 
 
 - You start with three lives, the hats in the top left corner. Whoever reaches the train costs you one.
 - The revolver holds six rounds, shown in the top right corner. After the sixth it reloads by itself, which takes a second. Every new wave starts with a full revolver.
-- A mark at the left or right edge means that someone is coming from there. It turns from yellow to orange to red as they get closer.
+- An arrow at the left or right edge means that someone is coming from there. It turns from yellow to orange and blinks red when they are close. When you are hit from outside your view, that side lights up red.
 - Five hits in a row double your points, ten triple them, up to five times. A miss ends the streak.
 - Every third wave you survive brings back a lost hat. The waves get longer, faster and wider.
 

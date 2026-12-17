@@ -19,6 +19,8 @@ export const RELOAD_MS = 1000;
 /** How long an explosion's fire shows; its animation holds empty frames long after that. */
 export const BOOM_MS = 400;
 export const INTRO_MS = 2000;
+/** After a hit, foes that arrive cost no life for this long: one moment must not take two. */
+export const GRACE_MS = 1500;
 /** How long "game over" stands alone, before the result shows and a press starts a new game. */
 export const OVER_MS = 1800;
 const MAX_COMBO = 5;
@@ -71,8 +73,9 @@ export function waveOf(n: number): Wave {
 }
 
 function kindOf(wave: number, roll: number): Exclude<Kind, "vulture"> {
-  if (wave >= 3 && roll < 0.25) return "rider";
-  if (wave >= 2 && roll < 0.5) return "dynamite";
+  // Each newcomer is rare in its first wave.
+  if (wave >= 3 && roll < (wave === 3 ? 0.12 : 0.25)) return "rider";
+  if (wave >= 2 && roll < (wave === 2 ? 0.25 : wave === 3 ? 0.35 : 0.5)) return "dynamite";
   return "bandit";
 }
 
@@ -110,6 +113,8 @@ export class Game {
   /** When the last shot was fired and the last damage taken, for the flashes. */
   shotAt = -1e9;
   hurtAt = -1e9;
+  /** Where the last damage came from: left of the view, within it, or right of it. */
+  hurtSide: -1 | 0 | 1 = 0;
   private aim = MAX_VIEW / 2;
   private reloadAt = 0;
   private left = 0;
@@ -342,7 +347,9 @@ export class Game {
 
   private hurt(f: Foe, now: number): void {
     this.explode(f, now);
+    if (now - this.hurtAt < GRACE_MS) return;
     this.hurtAt = now;
+    this.hurtSide = f.x < this.view ? -1 : f.x >= this.view + SCREEN ? 1 : 0;
     this.combo = 0;
     this.lives -= 1;
     if (this.lives > 0) return this.emit("hurt");

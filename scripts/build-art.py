@@ -271,12 +271,18 @@ def approach(poses, kind, count, f):
     spec = FOES["kinds"][kind]
     im = Image.new("RGBA", (CANVAS, 16), CLEAR)
     if kind == "dynamite":
-        size = max(2, round(spec["height"] / z))
-        s = scaled(poses[0], size).rotate(0)
+        size = max(3, round(spec["height"] / z))
+        s = scaled(poses[0], size)
         turn = (f // 3) % 4
         s = s.rotate(90 * turn, expand=True)
         y = 8 + 4 * p - math.sin(p * math.pi) * 7
-        im.alpha_composite(s, (max(0, 10 - s.width // 2), max(0, min(16 - s.height, round(y - s.height / 2)))))
+        left, top = max(0, 10 - s.width // 2), max(0, min(16 - s.height, round(y - s.height / 2)))
+        im.alpha_composite(s, (left, top))
+        # Sparks that blink around it: what makes something this small stand out from the sky.
+        if f % 6 < 3:
+            cx, cy = left + s.width // 2, top + s.height // 2
+            for x, y in ((left - 1, cy), (left + s.width, cy), (cx, top - 1), (cx, top + s.height)):
+                put(im, x, y, (*COLORS["w"], 255))
         return im
     s = scaled(poses[(f // 4) % 2], round(spec["height"] / z))
     feet = round(HORIZON + 8 / z)
@@ -320,9 +326,10 @@ def foes():
             sections.append((name, start, len(frames) - 1))
 
     stick = Image.new("RGBA", (7, 7), CLEAR)
-    for x, y, c in [(2, 2, "r"), (3, 2, "r"), (4, 2, "r"), (2, 3, "r"), (3, 3, "w"), (4, 3, "r"), (2, 4, "r"), (3, 4, "w"), (4, 4, "r"),
-                    (2, 5, "r"), (3, 5, "r"), (4, 5, "r"), (2, 6, "r"), (3, 6, "r"), (4, 6, "r"), (3, 1, "t"), (4, 0, "y"), (5, 0, "o"), (4, 1, "y")]:
-        stick.putpixel((x, y), (*COLORS[c], 255))
+    for y, row in enumerate(["...ty..", "...t.o.", "rrrrrrr", "rrrrrrr", "wwwwwww", "rrrrrrr", "rrrrrrr"]):
+        for x, c in enumerate(row):
+            if c != ".":
+                stick.putpixel((x, y), (*COLORS[c], 255))
     poses = {"bandit": [art(p) for p in BANDIT], "dynamite": [stick, stick], "rider": [art(p) for p in RIDER]}
     for kind, spec in FOES["kinds"].items():
         for speed, count in enumerate(spec["frames"]):
