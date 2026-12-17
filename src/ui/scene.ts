@@ -191,8 +191,9 @@ export class Scene {
       // After the game the box covers the whole display: there is nothing left to see behind it.
       const full = state === "over";
       this.add(box("shade", page === "none" ? PARKED : full ? 0 : 4, full ? 0 : 1, full ? SCREEN : 64, full ? 16 : 14, back, 955));
-      this.add(text("top", top, full ? 2 : 1, topColor));
-      this.add(text("bottom", bottom, full ? 9 : 8, bottomColor));
+      // The font has two empty rows on top: the two lines fill rows 2 to 13, the middle of the display.
+      this.add(text("top", top, 0, topColor));
+      this.add(text("bottom", bottom, 7, bottomColor));
     }
     return this.out;
   }
