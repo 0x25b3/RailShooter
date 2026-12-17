@@ -8,3 +8,6 @@ dist
 __pycache__/
 .venv/
 .busy/
+
+# A clone of the catalog, for preparing the pull request there
+submission/

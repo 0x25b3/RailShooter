@@ -1,7 +1,7 @@
 {
   "name": "railshooter",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "A pseudo-3D rail shooter for the BUSY Bar.",
   "author": "0x25b3",
   "type": "module",

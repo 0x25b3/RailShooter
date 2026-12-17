@@ -2,7 +2,7 @@
   "format_version": 1,
   "id": "io.github.0x25b3.railshooter",
   "name": "Rail Shooter",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "api_version": "27.15.0",
   "description": "Ride the rails through the Wild West and keep the bandits off your train.",
   "author": "0x25b3"
