@@ -1,0 +1,9 @@
+{
+  "format_version": 1,
+  "id": "io.github.0x25b3.railbench",
+  "name": "RailBench",
+  "version": "0.1.0",
+  "api_version": "27.15.0",
+  "description": "Measures drawing, JavaScript and input speed on a BUSY Bar.",
+  "author": "0x25b3"
+}

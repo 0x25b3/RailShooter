@@ -1,0 +1,25 @@
+{
+  "name": "railshooter",
+  "private": true,
+  "version": "0.1.0",
+  "description": "A pseudo-3D rail shooter for the BUSY Bar.",
+  "author": "0x25b3",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc",
+    "test": "node --test test/*.test.ts",
+    "build": "busy-cli build",
+    "build:bar": "node scripts/build-bar.mjs .",
+    "deploy": "node scripts/deploy.mjs .",
+    "art": "python3 scripts/build-art.py",
+    "sfx": "python3 scripts/sfx.py",
+    "bench:build": "node scripts/build-bar.mjs bench",
+    "bench:deploy": "node scripts/deploy.mjs bench"
+  },
+  "engines": { "node": ">=24 <26" },
+  "devDependencies": {
+    "@busy-app/cli": "^0.6.0",
+    "typescript": "~6.0.3",
+    "vite": "8.1.4"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "frameMs": 40,
+  "step": 5,
+  "hold": 16,
+  "far": 5,
+  "kinds": {
+    "bandit": { "code": "b", "frames": [100, 70], "height": 12, "width": 7 },
+    "dynamite": { "code": "d", "frames": [55, 40], "height": 7, "width": 6 },
+    "rider": { "code": "r", "frames": [80, 60], "height": 15, "width": 9 }
+  }
+}

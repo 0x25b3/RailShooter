@@ -1,0 +1,20 @@
+{
+  "category": "games",
+  "short_description": "Ride the rails through the Wild West: turn the wheel to aim and keep the bandits off your train.",
+  "description": "@CATALOG.md",
+  "controls": {
+    "start": "Shoot, or go on after a pause",
+    "encoder": "Turn to look around, press to shoot",
+    "back": "Pause; press again to quit"
+  },
+  "changelog": "First release: endless waves of bandits, riders, dynamite and the odd vulture, with a best score to beat.",
+  "screenshots": [
+    "screenshots/front-1.png",
+    "screenshots/front-2.png",
+    "screenshots/front-3.png",
+    "screenshots/front-4.png",
+    "screenshots/front-5.png",
+    "screenshots/front-6.png",
+    "screenshots/front-7.png"
+  ]
+}
