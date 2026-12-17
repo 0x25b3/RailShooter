@@ -19,11 +19,13 @@ export const RELOAD_MS = 1000;
 /** How long an explosion's fire shows; its animation holds empty frames long after that. */
 export const BOOM_MS = 400;
 export const INTRO_MS = 2000;
+/** How long "game over" stands alone, before the result shows and a press starts a new game. */
+export const OVER_MS = 1800;
 const MAX_COMBO = 5;
 
 export type Kind = "bandit" | "dynamite" | "rider" | "vulture";
 export type State = "title" | "intro" | "play" | "over";
-export type Sound = "shot" | "hat" | "boom" | "reload" | "hurt" | "whistle" | "over";
+export type Sound = "shot" | "hat" | "boom" | "reload" | "hurt" | "whistle" | "over" | "best";
 
 export interface Foe {
   state: "idle" | "coming" | "boom";
@@ -100,6 +102,11 @@ export class Game {
   wave = 0;
   combo = 0;
   paused = false;
+  /** The best score so far, and whether the game that just ended set it. */
+  best = 0;
+  newBest = false;
+  /** When the game ended. */
+  overAt = 0;
   /** When the last shot was fired and the last damage taken, for the flashes. */
   shotAt = -1e9;
   hurtAt = -1e9;
@@ -111,7 +118,7 @@ export class Game {
   private vultureAt = 0;
   private count = 0;
   private pausedAt = 0;
-  private overAt = 0;
+  private cheered = false;
   private readonly random: () => number;
   private readonly emit: (sound: Sound) => void;
 
@@ -131,6 +138,7 @@ export class Game {
     this.combo = 0;
     this.count = 0;
     this.paused = false;
+    this.newBest = false;
     this.aim = MAX_VIEW / 2;
     this.nextWave(now);
   }
@@ -147,7 +155,7 @@ export class Game {
     if (this.state === "title") return this.start(now);
     if (this.state === "over") {
       // A trigger finger still busy from the fight must not skip the result.
-      if (now - this.overAt > 1200) this.start(now);
+      if (now - this.overAt >= OVER_MS) this.start(now);
       return;
     }
     this.shoot(now, view);
@@ -163,6 +171,13 @@ export class Game {
   step(now: number): void {
     if (this.paused) return;
     this.glide();
+    if (this.state === "over") {
+      if (this.newBest && !this.cheered && now - this.overAt >= OVER_MS) {
+        this.cheered = true;
+        this.emit("best");
+      }
+      return;
+    }
     if (this.reloadAt > 0 && now >= this.reloadAt) {
       this.reloadAt = 0;
       this.rounds = ROUNDS;
@@ -181,7 +196,7 @@ export class Game {
       if (now < f.arrives) continue;
       if (f.kind === "vulture") f.state = "idle";
       else this.hurt(f, now);
-      if (this.state === "over") return;
+      if (this.lives === 0) return;
     }
     if (this.state !== "play") return;
     if (this.left === 0) {
@@ -333,6 +348,9 @@ export class Game {
     if (this.lives > 0) return this.emit("hurt");
     this.state = "over";
     this.overAt = now;
+    this.cheered = false;
+    this.newBest = this.score > this.best;
+    if (this.newBest) this.best = this.score;
     for (const other of this.foes) other.state = "idle";
     this.emit("over");
   }

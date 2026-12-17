@@ -10,6 +10,7 @@ interface Element {
   width?: number;
   height?: number;
   data?: string;
+  text?: string;
   section?: string;
   await_previous_end?: boolean;
 }
@@ -20,10 +21,11 @@ test("a whole game draws only elements the bar accepts", () => {
   const game = new Game(() => (seed = (seed * 16807) % 2147483647) / 2147483647, () => {});
   const scene = new Scene();
   const ids = new Set<string>();
+  game.best = 100;
   let now = 0;
   let frames = 0;
   const draw = () => {
-    for (const e of parse(scene.changes(game, 100, now))) {
+    for (const e of parse(scene.changes(game, now))) {
       ids.add(e.id);
       assert.ok(Number.isInteger(e.x), `${e.id}: x ${e.x}`);
       if (e.type === "rectangle") assert.ok(e.width! >= 1 && e.height! >= 1, `${e.id}: ${e.width}x${e.height}`);
@@ -61,11 +63,41 @@ test("nothing is drawn twice, and turning does not restart animations", () => {
   game.start(0);
   let now = 0;
   while (!game.foes.some((f) => f.state === "coming")) game.step((now += 40));
-  assert.equal(parse(scene.changes(game, 0, now)).find((e) => e.id === "foe0")?.await_previous_end, false);
-  assert.equal(scene.changes(game, 0, now), "");
+  assert.equal(parse(scene.changes(game, now)).find((e) => e.id === "foe0")?.await_previous_end, false);
+  assert.equal(scene.changes(game, now), "");
   game.turn(1);
   game.step(now);
-  const moved = parse(scene.changes(game, 0, now));
+  const moved = parse(scene.changes(game, now));
   assert.deepEqual(moved.map((e) => e.id).sort(), ["foe0", "world"]);
   assert.ok(moved.every((e) => e.await_previous_end));
+});
+
+/** Lets a game end with the given score and lists the messages that follow, in order. */
+function ending(score: number, best: number): string[] {
+  const game = new Game(() => 0.5, () => {});
+  const scene = new Scene();
+  game.best = best;
+  game.start(0);
+  let now = 0;
+  while (game.state !== "over") {
+    game.score = score;
+    game.step((now += 40));
+    scene.changes(game, now);
+  }
+  scene.reset();
+  const seen: string[] = [];
+  for (const end = now + 6500; now < end; now += 40) {
+    const drawn = parse(scene.changes(game, now));
+    const top = drawn.find((e) => e.id === "top")?.text;
+    const message = `${top} / ${drawn.find((e) => e.id === "bottom")?.text}`;
+    if (top !== undefined && seen.at(-1) !== message) seen.push(message);
+  }
+  return seen;
+}
+
+test("the end says game over first, then the result, then how to go on", () => {
+  assert.deepEqual(ending(700, 900), ["GAME OVER / WAVE 1", "SCORE 700 / BEST 900", "PLAY AGAIN? / PRESS START"]);
+  assert.deepEqual(ending(1200, 900), ["GAME OVER / WAVE 1", "NEW BEST! / 1200", "PLAY AGAIN? / PRESS START"]);
+  assert.equal(ending(900, 900)[1], "SCORE 900 / BEST 900", "the same score again is no new best");
+  assert.equal(ending(0, 0)[1], "SCORE 0 / BEST 0");
 });

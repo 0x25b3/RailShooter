@@ -5,7 +5,7 @@
  * This runs for every frame on a slow interpreter, where building text is what costs: so what has not changed is found
  * by comparing numbers, and turning only puts a new x between two ready pieces of text.
  */
-import { CENTER, Game, LIVES, ROUNDS, SCREEN, SLOTS, type Foe, type State } from "../lib/game.ts";
+import { CENTER, Game, LIVES, OVER_MS, ROUNDS, SCREEN, SLOTS, type Foe } from "../lib/game.ts";
 
 const PARKED = -200;
 const FOE_HALF = 10;
@@ -61,12 +61,53 @@ function row(id: string, x: number, count: number, of: number, shape: readonly s
 const HAT = [".aa.", "aaaa"];
 const CARTRIDGE = ["a", "a"];
 
-function message(game: Game, best: number, showBest: boolean): [string, string] {
-  if (game.paused) return ["PAUSED", "BACK: QUIT"];
-  if (game.state === "title") return ["RAIL SHOOTER", showBest ? `BEST ${best}` : "PRESS START"];
-  if (game.state === "over") return [best > 0 && game.score >= best ? "NEW BEST!" : "GAME OVER", `${game.score}`];
-  if (game.state === "intro") return [`WAVE ${game.wave}`, game.wave === 1 ? "BANDITS!" : `${game.score}`];
-  return [" ", " "];
+/** What the message box says; a change of page is what makes it draw anew. */
+type Page = "none" | "paused" | "title" | "titleBest" | "intro" | "over" | "score" | "record" | "recordDim" | "again";
+const RESULT_MS = 3000;
+const AGAIN_MS = 2000;
+const BLINK_MS = 300;
+
+function pageOf(game: Game, now: number): Page {
+  if (game.paused) return "paused";
+  if (game.state === "title") return game.best > 0 && now % 5000 < 2000 ? "titleBest" : "title";
+  if (game.state === "intro") return "intro";
+  if (game.state !== "over") return "none";
+  const since = now - game.overAt - OVER_MS;
+  if (since < 0) return "over";
+  const at = since % (RESULT_MS + AGAIN_MS);
+  if (at >= RESULT_MS) return "again";
+  if (!game.newBest) return "score";
+  return Math.floor(at / BLINK_MS) % 2 === 0 ? "record" : "recordDim";
+}
+
+const GOLD = "#FFD060FF";
+const WHITE = "#FFFFFFFF";
+const DUSK = "#180818D0";
+
+/** Top line, its color, bottom line, its color, the box's color. */
+function message(game: Game, page: Page): [string, string, string, string, string] {
+  switch (page) {
+    case "paused":
+      return ["PAUSED", GOLD, "BACK: QUIT", WHITE, DUSK];
+    case "title":
+      return ["RAIL SHOOTER", GOLD, "PRESS START", WHITE, DUSK];
+    case "titleBest":
+      return ["RAIL SHOOTER", GOLD, `BEST ${game.best}`, WHITE, DUSK];
+    case "intro":
+      return [`WAVE ${game.wave}`, GOLD, game.wave === 1 ? "BANDITS!" : `${game.score}`, WHITE, DUSK];
+    case "over":
+      return ["GAME OVER", WHITE, `WAVE ${game.wave}`, "#FFB0A0FF", "#800810F0"];
+    case "score":
+      return [`SCORE ${game.score}`, WHITE, `BEST ${game.best}`, GOLD, "#180818F0"];
+    case "record":
+      return ["NEW BEST!", GOLD, `${game.score}`, WHITE, "#0C4020F0"];
+    case "recordDim":
+      return ["NEW BEST!", WHITE, `${game.score}`, WHITE, "#0C4020F0"];
+    case "again":
+      return ["PLAY AGAIN?", GOLD, "PRESS START", WHITE, "#180818F0"];
+    default:
+      return [" ", GOLD, " ", WHITE, DUSK];
+  }
 }
 
 export class Scene {
@@ -82,15 +123,13 @@ export class Scene {
   private hurtOn = false;
   private lives = -1;
   private rounds = -1;
-  private state: State = "title";
-  private paused = false;
-  private showBest = false;
+  private page: Page = "none";
   private frame = 0;
   private left = 0;
   private right = 0;
 
   /** The elements that changed since the last call, as JSON text; empty when nothing did. */
-  changes(game: Game, best: number, now: number): string {
+  changes(game: Game, now: number): string {
     const fresh = this.fresh;
     this.fresh = false;
     this.out = "";
@@ -144,16 +183,16 @@ export class Scene {
       this.right = this.edge("right", SCREEN - 1, hidden ? 0 : game.danger(1, now), fresh ? -1 : this.right);
     }
 
-    const showBest = state === "title" && best > 0 && now % 5000 < 2000;
-    if (fresh || state !== this.state || game.paused !== this.paused || showBest !== this.showBest) {
-      this.state = state;
-      this.paused = game.paused;
-      this.showBest = showBest;
+    const page = pageOf(game, now);
+    if (fresh || page !== this.page) {
+      this.page = page;
       this.add(`{"id":"cross","type":"image","path":"images/cross.png","x":${hidden ? PARKED : 33},"y":6,"z_index":930}`);
-      const [top, bottom] = message(game, best, showBest);
-      this.add(box("shade", top === " " ? PARKED : 4, 1, 64, 14, "#180818D0", 955));
-      this.add(text("top", top, 1, "#FFD060FF"));
-      this.add(text("bottom", bottom, 8, "#FFFFFFFF"));
+      const [top, topColor, bottom, bottomColor, back] = message(game, page);
+      // After the game the box covers the whole display: there is nothing left to see behind it.
+      const full = state === "over";
+      this.add(box("shade", page === "none" ? PARKED : full ? 0 : 4, full ? 0 : 1, full ? SCREEN : 64, full ? 16 : 14, back, 955));
+      this.add(text("top", top, full ? 2 : 1, topColor));
+      this.add(text("bottom", bottom, full ? 9 : 8, bottomColor));
     }
     return this.out;
   }

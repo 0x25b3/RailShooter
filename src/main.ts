@@ -18,11 +18,11 @@ function main(): void {
   const report = (err: unknown) => console.error(`${APP}: ${err instanceof Error ? err.message : String(err)}`);
   let stopped = false;
   let sound = true;
-  let best = Number(localStorage.getItem(BEST_KEY)) || 0;
 
   const game = new Game(Math.random, (name: Sound) => {
     if (sound) void audioPlay(APP, `sounds/${name}.snd`).catch(report);
   });
+  game.best = Number(localStorage.getItem(BEST_KEY)) || 0;
   const scene = new Scene();
   /** The view of the last frame that reached the display: shots go where the player sees the crosshair. */
   let seen = game.view;
@@ -41,21 +41,15 @@ function main(): void {
   async function run(): Promise<void> {
     void soundSetting(APP).then((on) => (sound = on)).catch(report);
     let failures = 0;
-    let saved = true;
+    let saved = game.best;
     while (!stopped) {
       const now = Date.now();
       game.step(now);
-      if (game.state === "over") {
-        if (game.score > best) {
-          best = game.score;
-          saved = false;
-        }
-        if (!saved) {
-          saved = true;
-          localStorage.setItem(BEST_KEY, String(best));
-        }
+      if (game.best !== saved) {
+        saved = game.best;
+        localStorage.setItem(BEST_KEY, String(saved));
       }
-      const changes = scene.changes(game, best, now);
+      const changes = scene.changes(game, now);
       if (changes === "") {
         await sleep(IDLE_MS);
         continue;

@@ -71,3 +71,7 @@ save("whistle", render(1.2, whistle), 0.7)
 notes = [(0, 587), (0.12, 784), (0.24, 587), (0.36, 784), (0.48, 587), (0.85, 466), (1.2, 523), (1.55, 392)]
 save("over", render(2.1, lambda t: sum(
     math.exp(-(t - at) * 4) * (math.sin(2 * math.pi * f * t) + 0.4 * math.sin(4 * math.pi * f * t)) for at, f in notes if at <= t < at + 0.9)), 0.7)
+fanfare = [(0, 523, 0.12), (0.13, 659, 0.12), (0.26, 784, 0.12), (0.39, 1047, 0.5)]
+save("best", render(0.95, lambda t: sum(
+    min(1, (t - at) * 80) * math.exp(-max(0, t - at - hold) * 12) * (math.tanh(2 * math.sin(2 * math.pi * f * t)) + 0.5 * math.sin(2 * math.pi * f * 1.5 * t))
+    for at, f, hold in fanfare if at <= t)), 0.6)

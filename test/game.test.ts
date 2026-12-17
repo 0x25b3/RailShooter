@@ -73,10 +73,21 @@ test("a foe that arrives costs a life; the third ends the game", () => {
   assert.equal(sounds.at(-1), "over");
   game.press(end + 100);
   assert.equal(game.state, "over", "a late shot does not skip the result");
-  game.press(end + 1500);
+  game.press(end + 2000);
   assert.equal(game.state, "intro");
   assert.equal(game.lives, LIVES);
   assert.equal(game.score, 0);
+});
+
+test("a new best is cheered once, after the game over", () => {
+  const { game, sounds } = setup();
+  game.start(0);
+  const end = run(game, 0, () => game.state === "over", () => (game.score = 500));
+  assert.equal(game.best, 500);
+  assert.equal(sounds.at(-1), "over");
+  for (let t = 0; t < 6000; t += 40) game.step(end + t);
+  assert.equal(sounds.filter((s) => s === "best").length, 1);
+  assert.equal(sounds.at(-1), "best");
 });
 
 test("a rider loses his hat first and keeps coming from where he was", () => {
