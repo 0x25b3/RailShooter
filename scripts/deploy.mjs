@@ -4,7 +4,7 @@
  *
  *     node scripts/deploy.mjs bench
  *
- * BUSY_ADDR: the bar's address (default 192.168.178.101). BUSY_API_KEY: only with password protection on.
+ * BUSY_ADDR: the bar's address (default 10.0.4.20, the bar over USB). BUSY_API_KEY: only with password protection on.
  */
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const app = join(ROOT, process.argv[2] ?? ".");
 const { id } = JSON.parse(readFileSync(join(app, "src", "appmeta", "manifest.json"), "utf8"));
-const base = `http://${process.env.BUSY_ADDR ?? "192.168.178.101"}/api`;
+const base = `http://${process.env.BUSY_ADDR ?? "10.0.4.20"}/api`;
 const key = process.env.BUSY_API_KEY;
 
 async function call(method, path, body) {

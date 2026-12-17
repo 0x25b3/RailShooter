@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /** Prints what RailBench measured, from the app's localStorage on the bar. */
-const base = `http://${process.env.BUSY_ADDR ?? "192.168.178.101"}/api`;
+const base = `http://${process.env.BUSY_ADDR ?? "10.0.4.20"}/api`;
 const r = await fetch(`${base}/storage/read?path=/ext/apps_data/jsrunner/io.github.0x25b3.railbench.localstorage.json`);
 const t = await r.text();
 if (!r.ok) throw new Error(`${r.status} ${t}`);

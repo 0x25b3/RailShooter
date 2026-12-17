@@ -3,7 +3,7 @@
 import base64, os, sys, urllib.request
 from PIL import Image
 
-ADDR = os.environ.get("BUSY_ADDR", "192.168.178.101")
+ADDR = os.environ.get("BUSY_ADDR", "10.0.4.20")
 prefix = sys.argv[1] if len(sys.argv) > 1 else "screen"
 
 def raw(display):

@@ -6,7 +6,7 @@ Repeat: `npm run bench:build && npm run bench:deploy`, wait a minute, `node scri
 Times are per frame, from one answered draw to the next. They say how often JavaScript can update the display, not how
 often the display refreshes.
 
-## The three variants from the brief
+## Every pixel from JavaScript
 
 | Every pixel computed each frame | ms | FPS |
 |---|---:|---:|

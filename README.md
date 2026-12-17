@@ -11,14 +11,14 @@ A Wild West shooting gallery on rails for the [BUSY Bar](https://busy.app): turn
 
 ## Development
 
-Needs Node 24 and a BUSY Bar in the same network.
+Needs Node 24 and a BUSY Bar. The scripts reach it over USB at `10.0.4.20`; for Wi-Fi, set `BUSY_ADDR` to its address.
 
 ```
 npm ci
 npm test
 npm run typecheck
 npm run build:bar                        # dist/<id>.tgz
-BUSY_ADDR=<bar's address> npm run deploy # installs and starts it
+npm run deploy                           # installs and starts it on the bar
 ```
 
 - `src/lib/game.ts` holds the rules, without any device code; `src/ui/scene.ts` turns the game into display elements; `src/main.ts` is the loop.

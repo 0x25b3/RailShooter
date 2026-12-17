@@ -142,7 +142,7 @@ async function bench(): Promise<void> {
   const b = xpm(encode());
   await measure("draw_xpm_prebuilt", 40, (i) => send(i & 1 ? a : b));
 
-  // The three variants the brief asks for: every pixel, plus 50 projections, fixed and float.
+  // Three variants that draw every pixel: alone, and with 50 projections, fixed and float.
   await measure("full_pixels", 15, (i) => {
     gradient(i);
     return send(xpm(encode()));

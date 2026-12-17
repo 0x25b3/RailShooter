@@ -6,7 +6,7 @@ What a BUSY Bar JavaScript app can do, as far as this game needs it. Checked on 
 - Bar: firmware 1.6.2, API 29.1.0 (`GET /api/status`), its own `/openapi.yaml`.
 - FW: [busy-app/busybar-firmware](https://github.com/busy-app/busybar-firmware) at `fbe2ac1` (API 29.2.0, slightly newer than the bar). Read only.
 - EMU: [busy-app/busybar-emulator](https://github.com/busy-app/busybar-emulator), `public-docs/differences.md` and `packages/server/bar-speed.json`.
-- BrushBar: `../ToothbrushTimer`, a published app of ours.
+- [BrushBar](https://github.com/0x25b3/BrushBar), an earlier app for the bar.
 - Measured: [BENCHMARK.md](BENCHMARK.md).
 
 ## Package and manifest
@@ -14,7 +14,7 @@ What a BUSY Bar JavaScript app can do, as far as this game needs it. Checked on 
 - A TGZ with one root folder named like the app id: `appmeta/manifest.json`, `appmeta/icon_front_8x8.png`, `appmeta/icon_back_11x11.png`, `scripts/main.js`, and `animations/`, `images/`, `sounds/` (flat). Built by `@busy-app/cli`.
 - Manifest: `format_version` (1), `id`, `name`, `version`, `api_version`, `description`, `author`, `heap_size_kib` (default 128, max 512), `debug`. The bar accepts an `api_version` up to its own. (FW `documentation/JavaScript Applications.dox.md`)
 - On a Mac, archive without file metadata and stop the running app before installing, or installs can stop halfway (BrushBar). `scripts/build-bar.mjs` and `scripts/deploy.mjs` do both.
-- `securitySchemes`: an API key in the `X-API-Token` header. This bar needs none; the deploy script uses `BUSY_API_KEY` if set.
+- `securitySchemes`: an API key in the `X-API-Token` header. It is needed only with password protection on; the deploy script uses `BUSY_API_KEY` if set.
 
 ## JavaScript engine
 
@@ -59,6 +59,6 @@ What a BUSY Bar JavaScript app can do, as far as this game needs it. Checked on 
 
 ## Open
 
-- How long a sound takes to start, and whether playing one slows drawing. To be measured first in phase 2.
+- Whether playing a sound is what causes the slowest frames. Starting one took 35 to 150 ms to be answered.
 - How many animations the firmware plays before its own frame rate drops. The benchmark timed the draw answers, not the display.
 - Wheel latency by hand: measured with simulated input over the API, not with the real wheel.
