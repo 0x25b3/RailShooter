@@ -1,6 +1,6 @@
 # Rail Shooter
 
-![A bandit and a vulture, and an arrow that warns of another foe](screenshots/front-1@8x.png)
+![Rail Shooter on a BUSY Bar: waves 5 and 6, recorded from the display](docs/media/demo.gif)
 
 A Wild West shooting gallery on rails for the [BUSY Bar](https://busy.app): turn the wheel to aim, press to shoot. [CATALOG.md](CATALOG.md) explains the game.
 
